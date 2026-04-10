@@ -50,9 +50,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const login = (newToken: string, newUser: User) => {
-    // Set cookies with 7 days expiration
-    setCookie('token', newToken, { maxAge: 60 * 60 * 24 * 7 });
-    setCookie('user', JSON.stringify(newUser), { maxAge: 60 * 60 * 24 * 7 });
+    // Set cookies with 7 days expiration and explicit path
+    setCookie('token', newToken, { maxAge: 60 * 60 * 24 * 7, path: '/' });
+    setCookie('user', JSON.stringify(newUser), { maxAge: 60 * 60 * 24 * 7, path: '/' });
     
     setToken(newToken);
     setUser(newUser);
@@ -60,8 +60,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   };
 
   const logout = () => {
-    deleteCookie('token');
-    deleteCookie('user');
+    deleteCookie('token', { path: '/' });
+    deleteCookie('user', { path: '/' });
     setToken(null);
     setUser(null);
     router.push('/login');

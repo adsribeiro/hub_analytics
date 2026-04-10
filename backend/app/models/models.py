@@ -12,10 +12,19 @@ class User(UserBase, table=True):
     id: Optional[int] = Field(default=None, primary_key=True)
     hashed_password: str
     
-    # Relationships
-    preferences: Optional["UserPreferences"] = Relationship(back_populates="user")
-    api_keys: List["ApiKey"] = Relationship(back_populates="user")
-    analysis_history: List["AnalysisHistory"] = Relationship(back_populates="user")
+    # Relationships with cascade delete
+    preferences: Optional["UserPreferences"] = Relationship(
+        back_populates="user", 
+        sa_relationship_kwargs={"cascade": "all, delete-orphan"}
+    )
+    api_keys: List["ApiKey"] = Relationship(
+        back_populates="user", 
+        sa_relationship_kwargs={"cascade": "all, delete-orphan"}
+    )
+    analysis_history: List["AnalysisHistory"] = Relationship(
+        back_populates="user", 
+        sa_relationship_kwargs={"cascade": "all, delete-orphan"}
+    )
 
 class UserPreferences(SQLModel, table=True):
     id: Optional[int] = Field(default=None, primary_key=True)

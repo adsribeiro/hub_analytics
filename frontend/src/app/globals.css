@@ -120,10 +120,13 @@
   * {
     @apply border-border outline-ring/50;
   }
+  html, body {
+    height: 100%;
+    overflow: hidden;
+  }
   body {
     background-color: var(--background);
     color: var(--foreground);
-    overflow-x: hidden;
     -webkit-font-smoothing: antialiased;
   }
 }
@@ -156,7 +159,7 @@
   background: rgba(255, 255, 255, 0.4);
   backdrop-filter: blur(8px);
   border: 1px solid rgba(28, 25, 23, 0.08);
-  transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+  transition: transform 0.5s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.5s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 .flashlight-card::before {
