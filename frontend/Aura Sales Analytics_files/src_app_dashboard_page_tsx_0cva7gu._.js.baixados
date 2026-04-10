@@ -1,0 +1,5 @@
+(globalThis["TURBOPACK_CHUNK_LISTS"] || (globalThis["TURBOPACK_CHUNK_LISTS"] = [])).push({
+    script: typeof document === "object" ? document.currentScript : undefined,
+    chunks: ["static/chunks/node_modules_axios_lib_0qhimsy._.js","static/chunks/node_modules_recharts_es6_util_11tj5a5._.js","static/chunks/node_modules_recharts_es6_state_0k-qw35._.js","static/chunks/node_modules_recharts_es6_component_0wxj~2s._.js","static/chunks/node_modules_recharts_es6_cartesian_0ru_6l3._.js","static/chunks/node_modules_recharts_es6_0nnce33._.js","static/chunks/node_modules_09mp7u9._.js","static/chunks/src_0-sxccz._.js"],
+    source: "dynamic"
+});
