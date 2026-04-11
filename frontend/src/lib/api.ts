@@ -6,13 +6,13 @@ const getBaseURL = () => {
   
   if (typeof window !== 'undefined') {
     const { hostname } = window.location;
+    // Detecção dinâmica: se acessar por IP, usa o IP. Se por localhost, usa localhost.
     return `http://${hostname}:3333`;
   }
   
-  return 'http://localhost:3333';
+  return 'http://127.0.0.1:3333';
 };
 
-// Base axios instance for client-side
 export const api = axios.create({
   baseURL: getBaseURL() + '/api/v1',
   headers: {
@@ -20,7 +20,6 @@ export const api = axios.create({
   },
 });
 
-// Client-side interceptor
 api.interceptors.request.use(
   (config) => {
     if (typeof window !== 'undefined') {
@@ -38,7 +37,7 @@ api.interceptors.response.use(
   (response) => response,
   (error) => {
     if (error.response?.status === 401 || error.response?.status === 403) {
-      if (typeof window !== 'undefined') {
+      if (typeof window !== 'undefined' && !window.location.pathname.includes('/login')) {
         window.location.href = '/login';
       }
     }

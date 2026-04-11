@@ -6,7 +6,8 @@ import os
 sys.path.append(os.path.dirname(os.path.abspath(__file__)))
 
 def main():
-    uvicorn.run("app.main:app", host="0.0.0.0", port=8000, reload=True)
+    # Voltando para 0.0.0.0 para aceitar conexões de qualquer dispositivo na rede
+    uvicorn.run("app.main:app", host="0.0.0.0", port=3333, reload=True)
 
 
 if __name__ == "__main__":

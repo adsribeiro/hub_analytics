@@ -1,6 +1,6 @@
 'use client';
 
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { AppSidebar } from '@/components/dashboard/AppSidebar';
 import { SidebarProvider, SidebarTrigger, SidebarInset } from '@/components/ui/sidebar';
 
@@ -9,11 +9,17 @@ export default function DashboardLayout({
 }: {
   children: React.ReactNode;
 }) {
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
+
   return (
     <SidebarProvider>
       <AppSidebar />
       <SidebarInset className="flex flex-col min-w-0 bg-[#F4F4F1] relative overflow-hidden h-screen">
-        {/* BACKGROUND GRID - Now anchored to the Inset */}
+        {/* BACKGROUND GRID */}
         <div className="absolute inset-0 pointer-events-none grid grid-cols-1 md:grid-cols-12 gap-0 z-0 h-full w-full opacity-[0.08]">
           {[...Array(12)].map((_, i) => (
             <div key={i} className="hidden md:block md:col-span-1 border-r border-stone-400 h-full"></div>
@@ -30,7 +36,7 @@ export default function DashboardLayout({
              </div>
            </div>
            <div className="text-[10px] font-mono text-stone-400 uppercase tracking-widest hidden sm:block">
-             {new Date().toLocaleDateString('pt-BR', { weekday: 'short', year: 'numeric', month: 'short', day: 'numeric' })}
+             {mounted ? new Date().toLocaleDateString('pt-BR', { weekday: 'short', year: 'numeric', month: 'short', day: 'numeric' }) : '---'}
            </div>
         </header>
         

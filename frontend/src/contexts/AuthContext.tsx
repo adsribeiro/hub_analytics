@@ -50,9 +50,19 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const login = (newToken: string, newUser: User) => {
-    // Set cookies with 7 days expiration and explicit path
-    setCookie('token', newToken, { maxAge: 60 * 60 * 24 * 7, path: '/' });
-    setCookie('user', JSON.stringify(newUser), { maxAge: 60 * 60 * 24 * 7, path: '/' });
+    // Set cookies with 7 days expiration, explicit path and relaxed SameSite for HTTP local network
+    setCookie('token', newToken, { 
+      maxAge: 60 * 60 * 24 * 7, 
+      path: '/',
+      sameSite: 'lax',
+      secure: false 
+    });
+    setCookie('user', JSON.stringify(newUser), { 
+      maxAge: 60 * 60 * 24 * 7, 
+      path: '/',
+      sameSite: 'lax',
+      secure: false
+    });
     
     setToken(newToken);
     setUser(newUser);
@@ -60,8 +70,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   };
 
   const logout = () => {
-    deleteCookie('token', { path: '/' });
-    deleteCookie('user', { path: '/' });
+    deleteCookie('token', { path: '/', sameSite: 'lax' });
+    deleteCookie('user', { path: '/', sameSite: 'lax' });
     setToken(null);
     setUser(null);
     router.push('/login');

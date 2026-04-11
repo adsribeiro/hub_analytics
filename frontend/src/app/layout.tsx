@@ -31,8 +31,11 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en">
-      <body className={`${inter.variable} ${jetbrainsMono.variable} ${spaceGrotesk.variable} antialiased min-h-screen selection:bg-stone-800 selection:text-white relative bg-background font-sans`}>
+    <html lang="en" suppressHydrationWarning>
+      <body 
+        className={`${inter.variable} ${jetbrainsMono.variable} ${spaceGrotesk.variable} antialiased min-h-screen selection:bg-stone-800 selection:text-white relative bg-background font-sans`}
+        suppressHydrationWarning
+      >
         <div className="noise" />
         <TooltipProvider>
           <AuthProvider>
