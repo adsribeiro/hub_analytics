@@ -16,7 +16,7 @@ export async function serverApi() {
   const token = cookieStore.get('token')?.value;
 
   const instance = axios.create({
-    baseURL: getBaseURL() + '/api/v1',
+    baseURL: getBaseURL() + '/api/v1/',
     timeout: 10000,
     headers: {
       'Content-Type': 'application/json',

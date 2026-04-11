@@ -4,6 +4,7 @@ import { cookies } from 'next/headers';
 import { serverApi } from '@/lib/api-server';
 import { KpiGrid } from '@/components/dashboard/KpiGrid';
 import { DashboardCharts } from '@/components/dashboard/DashboardCharts';
+import { FilterBar } from '@/components/dashboard/FilterBar';
 import { Loader2 } from 'lucide-react';
 
 interface OverviewData {
@@ -19,7 +20,7 @@ interface SalesData {
   NOMMAR?: string;
 }
 
-async function getDashboardData() {
+async function getDashboardData(searchParams: { [key: string]: string | string[] | undefined }) {
   const cookieStore = await cookies();
   const token = cookieStore.get('token');
 
@@ -29,11 +30,21 @@ async function getDashboardData() {
 
   const api = await serverApi();
 
+  // Construct query string for backend
+  const query = new URLSearchParams();
+  Object.entries(searchParams).forEach(([key, value]) => {
+    if (value && value !== 'all') {
+      query.append(key, value as string);
+    }
+  });
+
+  const queryString = query.toString() ? `?${query.toString()}` : '';
+
   try {
     const [ovRes, monthRes, brandRes] = await Promise.all([
-      api.get<OverviewData>('/analytics/overview'),
-      api.get<SalesData[]>('/analytics/sales-by-month'),
-      api.get<SalesData[]>('/analytics/sales-by-brand')
+      api.get<OverviewData>(`/analytics/overview${queryString}`),
+      api.get<SalesData[]>(`/analytics/sales-by-month${queryString}`),
+      api.get<SalesData[]>(`/analytics/sales-by-brand${queryString}`)
     ]);
 
     return {
@@ -41,22 +52,25 @@ async function getDashboardData() {
       monthlySales: monthRes.data,
       brandSales: brandRes.data
     };
-  } catch (error) {
+  } catch (error: any) {
     console.error('Error fetching dashboard data:', error);
-    // If unauthorized, redirect to login
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    if ((error as any).response?.status === 401) {
+    if (error.response?.status === 401) {
       redirect('/login');
     }
     throw error;
   }
 }
 
-export default async function DashboardPage() {
-  const data = await getDashboardData();
+export default async function DashboardPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
+}) {
+  const params = await searchParams;
+  const data = await getDashboardData(params);
 
   return (
-    <div className="space-y-12">
+    <div className="space-y-8">
       {/* HEADER SECTION */}
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
         <div>
@@ -74,6 +88,9 @@ export default async function DashboardPage() {
            </div>
         </div>
       </div>
+
+      {/* FILTER BAR - New Global Filter System */}
+      <FilterBar />
 
       <Suspense fallback={<div className="flex justify-center p-12"><Loader2 className="animate-spin" /></div>}>
         <KpiGrid data={data.overview} />

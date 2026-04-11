@@ -12,6 +12,9 @@ import {
   FileBarChart, 
   LogOut,
   ShieldCheck,
+  TrendingUp,
+  Map,
+  ChevronRight
 } from 'lucide-react';
 import {
   Sidebar,
@@ -31,6 +34,8 @@ const sidebarItems = [
   { name: 'Visão Geral', href: '/dashboard', icon: LayoutDashboard },
   { name: 'Vendas', href: '/dashboard/sales', icon: ShoppingCart },
   { name: 'Produtos', href: '/dashboard/products', icon: Package },
+  { name: 'Comissões', href: '/dashboard/commissions', icon: TrendingUp },
+  { name: 'Análise Regional', href: '/dashboard/regional', icon: Map },
   { name: 'Relatórios', href: '/dashboard/reports', icon: FileBarChart },
 ];
 

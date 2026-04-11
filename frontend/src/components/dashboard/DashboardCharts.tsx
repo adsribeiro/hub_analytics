@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useRef } from 'react';
 import {
   BarChart,
   Bar,
@@ -30,39 +30,38 @@ const COLORS = ['#1c1917', '#78716c', '#a8a29e', '#d6d3d1', '#e7e5e4'];
 
 export const DashboardCharts = ({ monthlySales, brandSales }: DashboardChartsProps) => {
   const [isReady, setIsReady] = useState(false);
+  const containerRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    // Increased delay to 500ms to be absolutely sure the layout is stable
-    const timer = setTimeout(() => setIsReady(true), 500);
+    // Wait for layout to be completely stable
+    const timer = setTimeout(() => setIsReady(true), 1000);
     return () => clearTimeout(timer);
   }, []);
 
   const formatCurrency = (value: number) => {
-    return new Intl.NumberFormat('pt-BR', {
-      style: 'currency',
-      currency: 'BRL',
-    }).format(value);
+    return new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(value);
   };
 
+  // Static skeleton during hydration
   if (!isReady) {
     return (
-      <div className="grid gap-6 md:grid-cols-7 min-h-[500px]">
-        <FlashlightCard className="col-span-4 h-[500px] bg-stone-50/20 animate-pulse border-stone-100" />
-        <FlashlightCard className="col-span-3 h-[500px] bg-stone-50/20 animate-pulse border-stone-100" />
+      <div className="grid gap-6 md:grid-cols-7 h-[500px]">
+        <div className="col-span-4 h-full bg-stone-100/50 animate-pulse rounded-xl border border-stone-200" />
+        <div className="col-span-3 h-full bg-stone-100/50 animate-pulse rounded-xl border border-stone-200" />
       </div>
     );
   }
 
   return (
-    <div className="grid gap-6 md:grid-cols-7">
+    <div className="grid gap-6 md:grid-cols-7" ref={containerRef}>
       {/* CHART 1: LINE CHART */}
       <FlashlightCard className="col-span-4 flex flex-col h-[500px]">
         <div className="mb-6 flex-none">
           <h3 className="text-lg font-display font-medium tracking-tight text-stone-900">Evolução de Faturamento</h3>
           <p className="text-[10px] font-mono uppercase tracking-widest text-stone-400">Histórico mensal consolidado</p>
         </div>
-        <div className="flex-1 w-full min-h-0 overflow-hidden">
-          <ResponsiveContainer width="100%" height="100%" minHeight={300}>
+        <div className="flex-1 w-full min-h-[300px]">
+          <ResponsiveContainer width="99%" aspect={1.8}>
             <LineChart data={monthlySales} margin={{ top: 10, right: 20, left: 10, bottom: 0 }}>
               <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="rgba(0,0,0,0.05)" />
               <XAxis 
@@ -103,9 +102,9 @@ export const DashboardCharts = ({ monthlySales, brandSales }: DashboardChartsPro
           <h3 className="text-lg font-display font-medium tracking-tight text-stone-900">Performance por Marca</h3>
           <p className="text-[10px] font-mono uppercase tracking-widest text-stone-400">Distribuição financeira (Top 5)</p>
         </div>
-        <div className="flex-1 w-full min-h-0 overflow-hidden">
-          <ResponsiveContainer width="100%" height="100%" minHeight={300}>
-            <BarChart data={brandSales} layout="vertical" margin={{ top: 0, right: 30, left: 20, bottom: 0 }}>
+        <div className="flex-1 w-full min-h-[300px]">
+          <ResponsiveContainer width="99%" aspect={1.2}>
+            <BarChart data={brandSales} layout="vertical" margin={{ top: 0, right: 30, left: 10, bottom: 0 }}>
               <CartesianGrid strokeDasharray="3 3" horizontal={false} stroke="rgba(0,0,0,0.05)" />
               <XAxis type="number" hide />
               <YAxis 

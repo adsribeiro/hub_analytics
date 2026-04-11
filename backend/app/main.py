@@ -13,13 +13,13 @@ app = FastAPI(
     openapi_url=f"/{settings.PROJECT_NAME}/openapi.json"
 )
 
-# Robust CORS for Local Network Development
+# Comprehensive CORS for Network Access
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["*"],
-    allow_credentials=False,
+    allow_credentials=False, # Must be False for "*" origins
     allow_methods=["*"],
-    allow_headers=["*"],
+    allow_headers=["Authorization", "Content-Type", "Accept", "Origin"],
     expose_headers=["*"]
 )
 
