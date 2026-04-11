@@ -59,81 +59,79 @@ export default async function CommissionsPage({
     <div className="space-y-8">
       <div>
         <span className="text-xs font-mono uppercase text-stone-400 block mb-2 tracking-widest">Analytics / Performance</span>
-        <h1 className="text-4xl md:text-5xl font-display font-bold tracking-tighter text-stone-900">
-          Comissões <span className="text-stone-400">&</span> Resultados
+        <h1 className="text-4xl md:text-5xl font-display font-bold tracking-tighter text-foreground">
+          Comissões <span className="text-muted-foreground">&</span> Resultados
         </h1>
       </div>
 
-      <FilterBar />
-
       <div className="grid gap-6 md:grid-cols-3">
-        <Card className="bg-stone-900 text-white border-none shadow-xl shadow-stone-900/20 overflow-hidden relative">
+        <Card className="bg-primary text-primary-foreground border-none shadow-xl shadow-black/10 overflow-hidden relative">
           <div className="absolute top-0 right-0 p-4 opacity-10">
             <DollarSign size={80} />
           </div>
           <CardHeader>
-            <CardTitle className="text-xs font-mono uppercase tracking-widest text-stone-400">Total Faturado</CardTitle>
+            <CardTitle className="text-xs font-mono uppercase tracking-widest opacity-70">Total Faturado</CardTitle>
           </CardHeader>
           <CardContent>
             <div className="text-3xl font-display font-bold">{formatCurrency(totalSales)}</div>
-            <p className="text-[10px] font-mono text-stone-400 mt-2">Volume consolidado no período</p>
+            <p className="text-[10px] font-mono opacity-50 mt-2">Volume consolidado no período</p>
           </CardContent>
         </Card>
 
-        <Card className="bg-white border-stone-200 shadow-sm overflow-hidden relative">
+        <Card className="bg-card border-border shadow-sm overflow-hidden relative">
           <CardHeader>
-            <CardTitle className="text-xs font-mono uppercase tracking-widest text-stone-400">Total Comissões (3%)</CardTitle>
+            <CardTitle className="text-xs font-mono uppercase tracking-widest text-muted-foreground">Total Comissões (3%)</CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="text-3xl font-display font-bold text-stone-900">{formatCurrency(totalCommission)}</div>
-            <p className="text-[10px] font-mono text-green-600 mt-2">Valor a ser provisionado</p>
+            <div className="text-3xl font-display font-bold text-foreground">{formatCurrency(totalCommission)}</div>
+            <p className="text-[10px] font-mono text-green-600 dark:text-green-400 mt-2">Valor a ser provisionado</p>
           </CardContent>
         </Card>
 
-        <Card className="bg-white border-stone-200 shadow-sm overflow-hidden relative">
+        <Card className="bg-card border-border shadow-sm overflow-hidden relative">
           <CardHeader>
-            <CardTitle className="text-xs font-mono uppercase tracking-widest text-stone-400">Eficiência</CardTitle>
+            <CardTitle className="text-xs font-mono uppercase tracking-widest text-muted-foreground">Eficiência</CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="text-3xl font-display font-bold text-stone-900">{totalOrders}</div>
-            <p className="text-[10px] font-mono text-stone-400 mt-2">Pedidos convertidos</p>
+            <div className="text-3xl font-display font-bold text-foreground">{totalOrders}</div>
+            <p className="text-[10px] font-mono text-muted-foreground mt-2">Pedidos convertidos</p>
           </CardContent>
         </Card>
       </div>
 
-      <Card className="border-stone-200 shadow-sm bg-white/50 backdrop-blur-md">
+      <Card className="border-border shadow-sm bg-card backdrop-blur-md">
         <CardHeader>
-          <CardTitle className="text-xl font-display font-bold">Detalhamento por Hierarquia</CardTitle>
-          <CardDescription className="text-xs font-mono uppercase tracking-widest">Performance de Gerentes, Supervisores e Representantes</CardDescription>
+          <CardTitle className="text-xl font-display font-bold text-foreground">Detalhamento por Hierarquia</CardTitle>
+          <CardDescription className="text-xs font-mono uppercase tracking-widest text-muted-foreground">Performance de Gerentes, Supervisores e Representantes</CardDescription>
         </CardHeader>
         <CardContent>
-          <div className="rounded-md border border-stone-100 overflow-hidden">
+          <div className="rounded-md border border-border overflow-hidden">
             <Table>
-              <TableHeader className="bg-stone-50/50">
-                <TableRow className="hover:bg-transparent border-stone-200">
-                  <TableHead className="font-mono text-[10px] uppercase tracking-widest py-4">Gerente / Supervisor</TableHead>
-                  <TableHead className="font-mono text-[10px] uppercase tracking-widest py-4">Representante</TableHead>
-                  <TableHead className="font-mono text-[10px] uppercase tracking-widest py-4 text-right">Vendas</TableHead>
-                  <TableHead className="font-mono text-[10px] uppercase tracking-widest py-4 text-right">Comissão</TableHead>
+              <TableHeader className="bg-muted/50">
+                <TableRow className="hover:bg-transparent border-border">
+                  <TableHead className="font-mono text-[10px] uppercase tracking-widest py-4 text-muted-foreground">Gerente / Supervisor</TableHead>
+                  <TableHead className="font-mono text-[10px] uppercase tracking-widest py-4 text-muted-foreground">Representante</TableHead>
+                  <TableHead className="font-mono text-[10px] uppercase tracking-widest py-4 text-right text-muted-foreground">Vendas</TableHead>
+                  <TableHead className="font-mono text-[10px] uppercase tracking-widest py-4 text-right text-muted-foreground">Comissão</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
                 {data.map((row, i) => (
-                  <TableRow key={i} className="hover:bg-stone-50/50 border-stone-100 transition-colors">
+                  <TableRow key={i} className="hover:bg-muted/50 border-border transition-colors">
                     <TableCell>
                       <div className="flex flex-col">
-                        <span className="font-semibold text-stone-900 text-sm uppercase">{row.NOMGER}</span>
-                        <span className="text-[10px] text-stone-400 font-mono">{row.NOMSUP}</span>
+                        <span className="font-semibold text-foreground text-sm uppercase">{row.NOMGER}</span>
+                        <span className="text-[10px] text-muted-foreground font-mono">{row.NOMSUP}</span>
                       </div>
                     </TableCell>
                     <TableCell>
-                      <span className="text-stone-600 text-xs font-medium uppercase">{row.NOMREP}</span>
+                      <span className="text-foreground/80 text-xs font-medium uppercase">{row.NOMREP}</span>
                     </TableCell>
-                    <TableCell className="text-right font-mono text-xs">
+                    <TableCell className="text-right font-mono text-xs text-foreground">
                       {formatCurrency(row.total_sales)}
                     </TableCell>
                     <TableCell className="text-right">
-                      <span className="px-2 py-1 bg-green-50 text-green-700 rounded-sm font-mono text-[11px] font-bold">
+                      <span className="px-2 py-1 bg-green-500/10 text-green-600 dark:text-green-400 rounded-sm font-mono text-[11px] font-bold">
                         {formatCurrency(row.commission_value)}
                       </span>
                     </TableCell>

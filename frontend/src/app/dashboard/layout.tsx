@@ -3,6 +3,8 @@
 import React, { useEffect, useState } from 'react';
 import { AppSidebar } from '@/components/dashboard/AppSidebar';
 import { SidebarProvider, SidebarTrigger, SidebarInset } from '@/components/ui/sidebar';
+import { AdvancedFilters } from '@/components/dashboard/AdvancedFilters';
+import { ThemeToggle } from '@/components/dashboard/ThemeToggle';
 
 export default function DashboardLayout({
   children,
@@ -12,31 +14,38 @@ export default function DashboardLayout({
   const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
+    setMounted(false); // Reset to force re-render on mount
     setMounted(true);
   }, []);
 
   return (
     <SidebarProvider>
       <AppSidebar />
-      <SidebarInset className="flex flex-col min-w-0 bg-[#F4F4F1] relative overflow-hidden h-screen">
+      <SidebarInset className="flex flex-col min-w-0 bg-background relative overflow-hidden h-screen transition-colors duration-500">
         {/* BACKGROUND GRID */}
-        <div className="absolute inset-0 pointer-events-none grid grid-cols-1 md:grid-cols-12 gap-0 z-0 h-full w-full opacity-[0.08]">
+        <div className="absolute inset-0 pointer-events-none grid grid-cols-1 md:grid-cols-12 gap-0 z-0 h-full w-full opacity-[0.08] dark:opacity-[0.03]">
           {[...Array(12)].map((_, i) => (
-            <div key={i} className="hidden md:block md:col-span-1 border-r border-stone-400 h-full"></div>
+            <div key={i} className="hidden md:block md:col-span-1 border-r border-border h-full"></div>
           ))}
         </div>
 
-        <header className="h-16 border-b border-stone-200 bg-white/60 backdrop-blur-md flex items-center justify-between px-6 flex-none z-40">
+        <header className="h-16 border-b border-border bg-background/60 backdrop-blur-md flex items-center justify-between px-6 flex-none z-40">
            <div className="flex items-center gap-4">
-             <SidebarTrigger className="hover:bg-stone-100 text-stone-600 transition-colors" />
-             <div className="h-4 w-px bg-stone-200 mx-1 hidden md:block" />
+             <SidebarTrigger className="hover:bg-accent text-muted-foreground transition-colors" />
+             <div className="h-4 w-px bg-border mx-1 hidden md:block" />
              <div className="flex items-center gap-2">
                <span className="w-2 h-2 bg-green-500 rounded-full animate-pulse shadow-[0_0_8px_rgba(34,197,94,0.4)]"></span>
-               <span className="text-[10px] font-mono uppercase tracking-widest text-stone-500 font-bold">Live Analytics</span>
+               <span className="text-[10px] font-mono uppercase tracking-widest text-foreground font-bold">Live Analytics</span>
              </div>
            </div>
-           <div className="text-[10px] font-mono text-stone-400 uppercase tracking-widest hidden sm:block">
-             {mounted ? new Date().toLocaleDateString('pt-BR', { weekday: 'short', year: 'numeric', month: 'short', day: 'numeric' }) : '---'}
+           
+           <div className="flex items-center gap-4">
+             <div className="text-[10px] font-mono text-muted-foreground uppercase tracking-widest hidden lg:block">
+               {mounted ? new Date().toLocaleDateString('pt-BR', { weekday: 'short', year: 'numeric', month: 'short', day: 'numeric' }) : '---'}
+             </div>
+             <div className="h-4 w-px bg-border mx-1 hidden lg:block" />
+             <ThemeToggle />
+             <AdvancedFilters />
            </div>
         </header>
         

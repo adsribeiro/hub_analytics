@@ -4,14 +4,21 @@ import { cookies } from 'next/headers';
 import { serverApi } from '@/lib/api-server';
 import { KpiGrid } from '@/components/dashboard/KpiGrid';
 import { DashboardCharts } from '@/components/dashboard/DashboardCharts';
-import { FilterBar } from '@/components/dashboard/FilterBar';
-import { Loader2 } from 'lucide-react';
+import { Loader2, Sparkles, AlertCircle, Info, CheckCircle2 } from 'lucide-react';
+import { cn } from '@/lib/utils';
+
+interface Insight {
+  type: 'success' | 'warning' | 'info';
+  text: string;
+}
 
 interface OverviewData {
-  total_sales: number;
-  total_orders: number;
-  unique_products: number;
-  avg_ticket: number;
+  sales: { value: number; delta: number };
+  orders: { value: number; delta: number };
+  clients: { value: number; delta: number };
+  avg_ticket: { value: number; delta: number };
+  period: string;
+  insights: Insight[];
 }
 
 interface SalesData {
@@ -29,8 +36,6 @@ async function getDashboardData(searchParams: { [key: string]: string | string[]
   }
 
   const api = await serverApi();
-
-  // Construct query string for backend
   const query = new URLSearchParams();
   Object.entries(searchParams).forEach(([key, value]) => {
     if (value && value !== 'all') {
@@ -42,9 +47,9 @@ async function getDashboardData(searchParams: { [key: string]: string | string[]
 
   try {
     const [ovRes, monthRes, brandRes] = await Promise.all([
-      api.get<OverviewData>(`/analytics/overview${queryString}`),
-      api.get<SalesData[]>(`/analytics/sales-by-month${queryString}`),
-      api.get<SalesData[]>(`/analytics/sales-by-brand${queryString}`)
+      api.get<OverviewData>(`analytics/overview${queryString}`),
+      api.get<SalesData[]>(`analytics/sales-by-month${queryString}`),
+      api.get<SalesData[]>(`analytics/sales-by-brand${queryString}`)
     ]);
 
     return {
@@ -70,35 +75,68 @@ export default async function DashboardPage({
   const data = await getDashboardData(params);
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-10">
       {/* HEADER SECTION */}
-      <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
+      <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
         <div>
-           <span className="text-xs font-mono uppercase text-stone-400 block mb-2 tracking-widest">Dashboard / Overview</span>
-           <h1 className="text-4xl md:text-6xl font-display font-bold tracking-tighter text-stone-900">
-             Sales Analytics <span className="text-stone-400">Hub</span>
+           <div className="flex items-center gap-2 mb-2">
+             <div className="px-2 py-0.5 bg-stone-900 dark:bg-stone-100 text-white dark:text-stone-900 text-[9px] font-mono uppercase tracking-tighter rounded">PRO VERSION</div>
+             <span className="text-[10px] font-mono uppercase text-stone-400 tracking-widest">Command Center / {data.overview.period}</span>
+           </div>
+           <h1 className="text-5xl md:text-7xl font-display font-bold tracking-tight text-stone-900 dark:text-stone-100">
+             Performance <span className="text-stone-300 dark:text-stone-600 font-light italic">Insights</span>
            </h1>
-        </div>
-        <div className="flex gap-2">
-           <div className="px-3 py-1 bg-white border border-stone-200 rounded-full text-[10px] font-mono uppercase tracking-widest text-stone-500">
-             Database: Parquet
-           </div>
-           <div className="px-3 py-1 bg-white border border-stone-200 rounded-full text-[10px] font-mono uppercase tracking-widest text-stone-500">
-             Engine: Polars
-           </div>
         </div>
       </div>
 
-      {/* FILTER BAR - New Global Filter System */}
-      <FilterBar />
+      {/* AI INSIGHTS BAR */}
+      {data.overview.insights.length > 0 && (
+        <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+          {data.overview.insights.map((insight, i) => (
+            <div 
+              key={i} 
+              className={cn(
+                "flex items-start gap-3 p-4 rounded-xl border backdrop-blur-md transition-all hover:shadow-lg",
+                // LIGHT MODE
+                insight.type === 'success' && "bg-green-50/50 border-green-100 text-green-900",
+                insight.type === 'warning' && "bg-amber-50/50 border-amber-100 text-amber-900",
+                insight.type === 'info' && "bg-stone-50/50 border-stone-200 text-stone-900",
+                // DARK MODE
+                "dark:bg-stone-900/40",
+                insight.type === 'success' && "dark:border-green-900/50 dark:text-green-100",
+                insight.type === 'warning' && "dark:border-amber-900/50 dark:text-amber-100",
+                insight.type === 'info' && "dark:border-stone-800 dark:text-stone-100"
+              )}
+            >
+              <div className="mt-0.5">
+                {insight.type === 'success' && <CheckCircle2 size={16} className="text-green-600 dark:text-green-400" />}
+                {insight.type === 'warning' && <AlertCircle size={16} className="text-amber-600 dark:text-amber-400" />}
+                {insight.type === 'info' && <Sparkles size={16} className="text-stone-600 dark:text-stone-400" />}
+              </div>
+              <p className="text-xs font-medium leading-relaxed uppercase tracking-tight">
+                {insight.text}
+              </p>
+            </div>
+          ))}
+        </div>
+      )}
 
-      <Suspense fallback={<div className="flex justify-center p-12"><Loader2 className="animate-spin" /></div>}>
+      {/* HERO KPIs */}
+      <Suspense fallback={<div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4 h-[120px] animate-pulse bg-stone-100 dark:bg-stone-900 rounded-xl" />}>
         <KpiGrid data={data.overview} />
       </Suspense>
 
-      <Suspense fallback={<div className="flex justify-center p-12"><Loader2 className="animate-spin" /></div>}>
-        <DashboardCharts monthlySales={data.monthlySales} brandSales={data.brandSales} />
-      </Suspense>
+      {/* ANALYTICS SECTION */}
+      <div className="space-y-6">
+        <div className="flex items-center gap-4">
+          <h2 className="text-xs font-mono uppercase tracking-[0.3em] text-stone-400 font-bold">Distribuição Analítica</h2>
+          <div className="h-px flex-1 bg-stone-200 dark:bg-stone-800" />
+        </div>
+        
+        <Suspense fallback={<div className="flex justify-center p-12"><Loader2 className="animate-spin text-stone-400" /></div>}>
+          <DashboardCharts monthlySales={data.monthlySales} brandSales={data.brandSales} />
+        </Suspense>
+      </div>
     </div>
   );
 }

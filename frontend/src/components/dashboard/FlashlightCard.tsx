@@ -23,7 +23,7 @@ export const FlashlightCard = ({ children, className = "" }: FlashlightCardProps
     <div 
       ref={cardRef}
       onMouseMove={handleMouseMove}
-      className={`flashlight-card p-6 rounded-lg h-full flex flex-col min-h-fit ${className}`}
+      className={`flashlight-card p-6 rounded-xl h-full flex flex-col min-h-fit ${className}`}
     >
       <div className="relative z-10 flex flex-col h-full">
         {children}

@@ -67,8 +67,6 @@ export default async function RegionalPage({
         </div>
       </div>
 
-      <FilterBar />
-
       <div className="grid gap-8 lg:grid-cols-12">
         {/* MAP SECTION */}
         <div className="lg:col-span-8">
@@ -79,7 +77,7 @@ export default async function RegionalPage({
 
         {/* RANKING SECTION */}
         <div className="lg:col-span-4 space-y-6">
-          <Card className="border-stone-200 shadow-sm bg-white/50 backdrop-blur-md">
+          <Card className="border-stone-200 dark:border-stone-800 shadow-sm bg-white/50 dark:bg-stone-900/50 backdrop-blur-md">
             <CardHeader className="pb-2">
               <CardTitle className="text-sm font-mono uppercase tracking-widest text-stone-400">Ranking por UF</CardTitle>
             </CardHeader>
@@ -88,13 +86,13 @@ export default async function RegionalPage({
                 {sortedData.slice(0, 8).map((item, index) => (
                   <div key={item.SIGUFS} className="flex items-center justify-between group">
                     <div className="flex items-center gap-3">
-                      <div className="w-6 h-6 rounded bg-stone-900 text-white text-[10px] font-bold flex items-center justify-center">
+                      <div className="w-6 h-6 rounded bg-stone-900 dark:bg-stone-100 text-white dark:text-stone-900 text-[10px] font-bold flex items-center justify-center">
                         {index + 1}
                       </div>
-                      <span className="text-sm font-bold text-stone-900">{item.SIGUFS}</span>
+                      <span className="text-sm font-bold text-stone-900 dark:text-stone-100">{item.SIGUFS}</span>
                     </div>
                     <div className="text-right">
-                      <div className="text-sm font-mono font-medium">{formatCurrency(item.sales)}</div>
+                      <div className="text-sm font-mono font-medium text-stone-900 dark:text-stone-100">{formatCurrency(item.sales)}</div>
                       <div className="text-[9px] text-stone-400 uppercase tracking-tighter">{item.orders} pedidos</div>
                     </div>
                   </div>

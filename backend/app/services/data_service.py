@@ -1,6 +1,7 @@
 import polars as pl
 from pathlib import Path
 from typing import Optional, List, Dict, Any
+from datetime import datetime
 
 class DataService:
     def __init__(self):
@@ -42,19 +43,64 @@ class DataService:
 
     def get_overview(self, **filters):
         lf = self.get_lazy_df()
-        lf = self._apply_filters(lf, **filters)
         
-        results = lf.select([
-            pl.col("VLRLIQ_NET").sum().alias("total_sales"),
-            pl.col("NUMNFV").n_unique().alias("total_orders"),
-            pl.col("CODPRO").n_unique().alias("unique_products"),
+        current_ano = filters.get("ano")
+        current_mes = filters.get("mes")
+        
+        if current_ano is None or current_mes is None:
+            max_period = lf.select([
+                pl.col("ANO").max().alias("ano"),
+                pl.col("MES").filter(pl.col("ANO") == pl.col("ANO").max()).max().alias("mes")
+            ]).collect().to_dicts()[0]
+            
+            current_ano = current_ano or max_period["ano"]
+            current_mes = current_mes or max_period["mes"]
+
+        prev_mes = 12 if int(current_mes) == 1 else int(current_mes) - 1
+        prev_ano = int(current_ano) - 1 if int(current_mes) == 1 else int(current_ano)
+        
+        current_filters = {**filters, "ano": current_ano, "mes": current_mes}
+        lf_current = self._apply_filters(lf, **current_filters)
+        
+        current_metrics = lf_current.select([
+            pl.col("VLRLIQ_NET").sum().alias("sales"),
+            pl.col("NUMNFV").n_unique().alias("orders"),
+            pl.col("CODCLI").n_unique().alias("clients"),
             (pl.col("VLRLIQ_NET").sum() / pl.max_horizontal([pl.col("NUMNFV").n_unique(), 1])).alias("avg_ticket")
         ]).collect().to_dicts()[0]
+
+        prev_filters = {**filters, "ano": prev_ano, "mes": prev_mes}
+        lf_prev = self._apply_filters(lf, **prev_filters)
         
-        for key in results:
-            if results[key] is None:
-                results[key] = 0
-                
+        prev_metrics = lf_prev.select([
+            pl.col("VLRLIQ_NET").sum().alias("sales"),
+            pl.col("NUMNFV").n_unique().alias("orders"),
+            pl.col("CODCLI").n_unique().alias("clients"),
+            (pl.col("VLRLIQ_NET").sum() / pl.max_horizontal([pl.col("NUMNFV").n_unique(), 1])).alias("avg_ticket")
+        ]).collect().to_dicts()[0]
+
+        def calc_delta(curr, prev):
+            if not prev or prev == 0: return 0
+            return round(((curr - prev) / prev) * 100, 2)
+
+        results = {
+            "sales": {"value": current_metrics["sales"] or 0, "delta": calc_delta(current_metrics["sales"] or 0, prev_metrics["sales"] or 0)},
+            "orders": {"value": current_metrics["orders"] or 0, "delta": calc_delta(current_metrics["orders"] or 0, prev_metrics["orders"] or 0)},
+            "clients": {"value": current_metrics["clients"] or 0, "delta": calc_delta(current_metrics["clients"] or 0, prev_metrics["clients"] or 0)},
+            "avg_ticket": {"value": current_metrics["avg_ticket"] or 0, "delta": calc_delta(current_metrics["avg_ticket"] or 0, prev_metrics["avg_ticket"] or 0)},
+            "period": f"{current_mes}/{current_ano}"
+        }
+
+        insights = []
+        if results["sales"]["delta"] > 10:
+            insights.append({"type": "success", "text": f"Faturamento com forte alta de {results['sales']['delta']}% em relação ao mês anterior."})
+        elif results["sales"]["delta"] < -10:
+            insights.append({"type": "warning", "text": f"Alerta: Queda de {abs(results['sales']['delta'])}% no faturamento identificado."})
+            
+        if results["avg_ticket"]["delta"] > 5:
+            insights.append({"type": "info", "text": "O ticket médio subiu, indicando vendas de maior valor ou mix de produtos premium."})
+
+        results["insights"] = insights
         return results
 
     def get_sales_by_month(self, limit: int = 12, **filters):
@@ -82,10 +128,48 @@ class DataService:
             .to_dicts()
         )
 
+    def get_detailed_sales(self, limit: int = 100, **filters):
+        """Returns a filtered list of sales with summary metrics and operational insights."""
+        lf = self.get_lazy_df()
+        lf = self._apply_filters(lf, **filters)
+        
+        # 1. Summary Metrics
+        summary = lf.select([
+            pl.col("VLRLIQ_NET").sum().alias("total_sales"),
+            pl.col("NUMNFV").n_unique().alias("total_orders"),
+            (pl.col("VLRLIQ_NET").sum() / pl.max_horizontal([pl.col("NUMNFV").n_unique(), 1])).alias("avg_ticket"),
+            pl.col("QTDFAT_NET").sum().alias("total_items")
+        ]).collect().to_dicts()[0]
+        
+        # 2. Daily Concentration (Heatmap data)
+        # Handle Date conversion safely
+        daily_sales = (
+            lf.with_columns(
+                pl.col("DATEMI").cast(pl.Date).dt.weekday().alias("weekday")
+            )
+            .group_by("weekday")
+            .agg(pl.col("VLRLIQ_NET").sum().alias("sales"))
+            .sort("weekday")
+            .collect()
+            .to_dicts()
+        )
+        
+        # 3. Enhanced Records
+        sales_list = (
+            lf.sort("DATEMI", descending=True)
+            .limit(limit)
+            .collect()
+            .to_dicts()
+        )
+        
+        return {
+            "summary": summary,
+            "daily_sales": daily_sales,
+            "records": sales_list
+        }
+
     def get_filter_options(self) -> Dict[str, List[Any]]:
         lf = self.get_lazy_df()
-        
-        # Coleta valores únicos separadamente para evitar erro de dimensões (ShapeError)
         res_anos = lf.select(pl.col("ANO").unique().sort()).collect()
         res_gerentes = lf.select(pl.col("NOMGER").unique().sort()).collect()
         res_supervisores = lf.select(pl.col("NOMSUP").unique().sort()).collect()
@@ -101,14 +185,9 @@ class DataService:
         }
 
     def get_commissions(self, **filters):
-        """Calculates commissions based on sales data."""
         lf = self.get_lazy_df()
         lf = self._apply_filters(lf, **filters)
-        
-        # Aggregating by hierarchy
-        # We'll calculate a theoretical commission of 3% for the example
         COMMISSION_RATE = 0.03
-        
         commissions = (
             lf.group_by(["NOMGER", "NOMSUP", "NOMREP"])
             .agg([
@@ -120,14 +199,11 @@ class DataService:
             .collect()
             .to_dicts()
         )
-        
         return commissions
 
     def get_regional_sales(self, **filters):
-        """Aggregates sales by state (UF) for map visualization."""
         lf = self.get_lazy_df()
         lf = self._apply_filters(lf, **filters)
-        
         return (
             lf.group_by("SIGUFS")
             .agg([

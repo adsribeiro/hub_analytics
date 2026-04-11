@@ -1,10 +1,9 @@
 import axios from 'axios';
 import { cookies } from 'next/headers';
+import { redirect } from 'next/navigation';
 
 const getBaseURL = () => {
   if (process.env.NEXT_PUBLIC_API_URL) return process.env.NEXT_PUBLIC_API_URL;
-  
-  // No servidor, usar 127.0.0.1 é o padrão mais seguro e rápido
   return 'http://127.0.0.1:3333';
 };
 
@@ -12,8 +11,14 @@ const getBaseURL = () => {
  * Server-side API caller that includes cookies automatically
  */
 export async function serverApi() {
-  const cookieStore = await cookies();
-  const token = cookieStore.get('token')?.value;
+  let token: string | undefined;
+  
+  try {
+    const cookieStore = await cookies();
+    token = cookieStore.get('token')?.value;
+  } catch (e) {
+    // Silently handle cases where cookies() is not available
+  }
 
   const instance = axios.create({
     baseURL: getBaseURL() + '/api/v1/',
@@ -23,6 +28,18 @@ export async function serverApi() {
       ...(token ? { Authorization: `Bearer ${token}` } : {}),
     },
   });
+
+  // Global 401 handler for Server Components
+  instance.interceptors.response.use(
+    (response) => response,
+    (error) => {
+      if (error.response?.status === 401) {
+        // Enforce a hard redirect to login if unauthorized
+        redirect('/login');
+      }
+      return Promise.reject(error);
+    }
+  );
 
   return instance;
 }

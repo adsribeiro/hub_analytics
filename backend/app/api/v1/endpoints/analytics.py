@@ -49,6 +49,14 @@ def get_sales_by_brand(
 ) -> Any:
     return data_service.get_sales_by_brand(limit=limit, **filters.to_dict())
 
+@router.get("/detailed-sales")
+def get_detailed_sales(
+    limit: int = 100,
+    filters: FilterParams = Depends(),
+    current_user: User = Depends(deps.get_current_user)
+) -> Any:
+    return data_service.get_detailed_sales(limit=limit, **filters.to_dict())
+
 @router.get("/commissions")
 def get_commissions(
     filters: FilterParams = Depends(),
