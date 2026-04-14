@@ -66,7 +66,13 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     
     setToken(newToken);
     setUser(newUser);
-    router.push('/dashboard');
+    
+    // Hard refresh to ensure cookies are sent and middleware picks it up
+    if (typeof window !== 'undefined') {
+      window.location.href = '/dashboard';
+    } else {
+      router.push('/dashboard');
+    }
   };
 
   const logout = () => {

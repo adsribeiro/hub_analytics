@@ -14,14 +14,7 @@ interface ProductData {
   NOMMAR: string;
 }
 
-async function getProductData(searchParams: { [key: string]: string | string[] | undefined }) {
-  const cookieStore = await cookies();
-  const token = cookieStore.get('token');
-
-  if (!token) {
-    redirect('/login');
-  }
-
+async function getProductsData(searchParams: { [key: string]: string | string[] | undefined }) {
   const api = await serverApi();
   const query = new URLSearchParams();
   Object.entries(searchParams).forEach(([key, value]) => {
@@ -30,9 +23,12 @@ async function getProductData(searchParams: { [key: string]: string | string[] |
 
   try {
     const response = await api.get<ProductData[]>(`analytics/sales-by-brand?limit=10${query.toString() ? '&' + query.toString() : ''}`);
-    return response.data;
+    return { success: true, data: response.data };
   } catch (error: any) {
-    if (error.response?.status === 401) redirect('/login');
+    if (error.response?.status === 401) {
+      return { success: false, status: 401 };
+    }
+    console.error('Error fetching products data:', error);
     throw error;
   }
 }
@@ -43,7 +39,17 @@ export default async function ProductsPage({
   searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
 }) {
   const params = await searchParams;
-  const products = await getProductData(params);
+  const result = await getProductsData(params);
+
+  if (!result || !result.success || !result.data) {
+    if (result?.status === 401) {
+      redirect('/login');
+    }
+    return <div>Erro ao carregar os dados. Por favor, tente novamente.</div>;
+  }
+
+  const { data: products } = result;
+
 
   const formatCurrency = (value: number) => {
     return new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(value);

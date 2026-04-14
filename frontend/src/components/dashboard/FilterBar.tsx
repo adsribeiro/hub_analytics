@@ -73,7 +73,7 @@ export const FilterBar = () => {
         <span className="text-[10px] font-mono uppercase tracking-widest font-bold">Filtros</span>
       </div>
 
-      <Select value={currentAno} onValueChange={(v) => updateFilter('ano', v)}>
+      <Select value={currentAno} onValueChange={(v) => updateFilter('ano', v ?? '')}>
         <SelectTrigger className="w-[110px] h-9 bg-white/50 border-stone-200 text-xs font-mono">
           <SelectValue placeholder="Ano" />
         </SelectTrigger>
@@ -85,7 +85,7 @@ export const FilterBar = () => {
         </SelectContent>
       </Select>
 
-      <Select value={currentMes} onValueChange={(v) => updateFilter('mes', v)}>
+      <Select value={currentMes} onValueChange={(v) => updateFilter('mes', v ?? '')}>
         <SelectTrigger className="w-[130px] h-9 bg-white/50 border-stone-200 text-xs font-mono">
           <SelectValue placeholder="Mês" />
         </SelectTrigger>
@@ -97,7 +97,7 @@ export const FilterBar = () => {
         </SelectContent>
       </Select>
 
-      <Select value={currentGerente} onValueChange={(v) => updateFilter('gerente', v)}>
+      <Select value={currentGerente} onValueChange={(v) => updateFilter('gerente', v ?? '')}>
         <SelectTrigger className="w-[180px] h-9 bg-white/50 border-stone-200 text-xs font-mono">
           <SelectValue placeholder="Gerente" />
         </SelectTrigger>
@@ -109,7 +109,7 @@ export const FilterBar = () => {
         </SelectContent>
       </Select>
 
-      <Select value={currentUF} onValueChange={(v) => updateFilter('uf', v)}>
+      <Select value={currentUF} onValueChange={(v) => updateFilter('uf', v ?? '')}>
         <SelectTrigger className="w-[100px] h-9 bg-white/50 border-stone-200 text-xs font-mono">
           <SelectValue placeholder="Estado" />
         </SelectTrigger>

@@ -75,8 +75,8 @@ export const BrazilMap = ({ data }: BrazilMapProps) => {
               const ufName = UF_NAMES[ufCode] || geo.properties.NOME_UF;
               
               return (
-                <TooltipProvider key={geo.rsmKey}>
-                  <Tooltip delayDuration={0}>
+                <TooltipProvider key={geo.rsmKey} delay={0}>
+                  <Tooltip>
                     <TooltipTrigger 
                       render={
                         <Geography

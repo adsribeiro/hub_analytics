@@ -59,7 +59,7 @@ export const ProductCharts = ({ products }: ProductChartsProps) => {
           tick={{ fontSize: 11, fill: theme === 'dark' ? '#fafaf9' : '#1c1917', fontFamily: 'var(--font-display)', fontWeight: 500 }}
         />
         <Tooltip 
-          formatter={(value: number) => [formatCurrency(value), 'Faturamento']}
+          formatter={(value: any) => [formatCurrency(Number(value || 0)), 'Faturamento']}
           cursor={{ fill: theme === 'dark' ? 'rgba(255,255,255,0.02)' : 'rgba(0,0,0,0.02)' }}
           contentStyle={{ 
             borderRadius: '8px', 

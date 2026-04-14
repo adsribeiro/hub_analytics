@@ -28,13 +28,6 @@ interface SalesData {
 }
 
 async function getDashboardData(searchParams: { [key: string]: string | string[] | undefined }) {
-  const cookieStore = await cookies();
-  const token = cookieStore.get('token');
-
-  if (!token) {
-    redirect('/login');
-  }
-
   const api = await serverApi();
   const query = new URLSearchParams();
   Object.entries(searchParams).forEach(([key, value]) => {
@@ -53,15 +46,18 @@ async function getDashboardData(searchParams: { [key: string]: string | string[]
     ]);
 
     return {
-      overview: ovRes.data,
-      monthlySales: monthRes.data,
-      brandSales: brandRes.data
+      success: true,
+      data: {
+        overview: ovRes.data,
+        monthlySales: monthRes.data,
+        brandSales: brandRes.data
+      }
     };
   } catch (error: any) {
-    console.error('Error fetching dashboard data:', error);
     if (error.response?.status === 401) {
-      redirect('/login');
+      return { success: false, status: 401 };
     }
+    console.error('Error fetching dashboard data:', error);
     throw error;
   }
 }
@@ -72,7 +68,16 @@ export default async function DashboardPage({
   searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
 }) {
   const params = await searchParams;
-  const data = await getDashboardData(params);
+  const result = await getDashboardData(params);
+
+  if (!result || !result.success || !result.data) {
+    if (result?.status === 401) {
+      redirect('/login');
+    }
+    return <div>Erro ao carregar os dados. Por favor, tente novamente.</div>;
+  }
+
+  const { data } = result;
 
   return (
     <div className="space-y-10">

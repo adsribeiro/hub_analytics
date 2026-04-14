@@ -64,7 +64,7 @@ export const SalesHeatmap = ({ data }: SalesHeatmapProps) => {
             }}
             labelStyle={{ fontFamily: 'var(--font-mono)', fontSize: '10px', color: '#78716c' }}
             itemStyle={{ fontSize: '12px', fontWeight: 'bold', color: theme === 'dark' ? '#fafaf9' : '#1c1917' }}
-            formatter={(value: number) => [formatCurrency(value), 'Faturamento']}
+            formatter={(value: any) => [formatCurrency(Number(value || 0)), 'Faturamento']}
           />
           <Bar dataKey="sales" radius={[4, 4, 0, 0]} barSize={40}>
             {chartData.map((entry, index) => (

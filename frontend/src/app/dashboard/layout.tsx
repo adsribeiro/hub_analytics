@@ -5,6 +5,8 @@ import { AppSidebar } from '@/components/dashboard/AppSidebar';
 import { SidebarProvider, SidebarTrigger, SidebarInset } from '@/components/ui/sidebar';
 import { AdvancedFilters } from '@/components/dashboard/AdvancedFilters';
 import { ThemeToggle } from '@/components/dashboard/ThemeToggle';
+import { useAuth } from '@/contexts/AuthContext';
+import { useRouter } from 'next/navigation';
 
 export default function DashboardLayout({
   children,
@@ -12,11 +14,25 @@ export default function DashboardLayout({
   children: React.ReactNode;
 }) {
   const [mounted, setMounted] = useState(false);
+  const { isAuthenticated, isLoading } = useAuth();
+  const router = useRouter();
 
   useEffect(() => {
     setMounted(false); // Reset to force re-render on mount
     setMounted(true);
   }, []);
+
+  // Use a second useEffect to handle client-side redirect as a fallback
+  useEffect(() => {
+    if (mounted && !isLoading && !isAuthenticated) {
+      router.push('/login');
+    }
+  }, [mounted, isLoading, isAuthenticated, router]);
+
+  // Don't render anything if we're clearly not authenticated on the client
+  if (mounted && !isLoading && !isAuthenticated) {
+    return <div className="min-h-screen bg-background" />;
+  }
 
   return (
     <SidebarProvider>
@@ -45,7 +61,9 @@ export default function DashboardLayout({
              </div>
              <div className="h-4 w-px bg-border mx-1 hidden lg:block" />
              <ThemeToggle />
-             <AdvancedFilters />
+             <React.Suspense fallback={<div className="h-9 w-24 bg-muted animate-pulse rounded-md" />}>
+               <AdvancedFilters />
+             </React.Suspense>
            </div>
         </header>
         

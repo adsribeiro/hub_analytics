@@ -17,13 +17,6 @@ interface CommissionData {
 }
 
 async function getCommissions(searchParams: { [key: string]: string | string[] | undefined }) {
-  const cookieStore = await cookies();
-  const token = cookieStore.get('token');
-
-  if (!token) {
-    redirect('/login');
-  }
-
   const api = await serverApi();
   const query = new URLSearchParams();
   Object.entries(searchParams).forEach(([key, value]) => {
@@ -32,9 +25,12 @@ async function getCommissions(searchParams: { [key: string]: string | string[] |
 
   try {
     const response = await api.get<CommissionData[]>(`analytics/commissions${query.toString() ? '?' + query.toString() : ''}`);
-    return response.data;
+    return { success: true, data: response.data };
   } catch (error: any) {
-    if (error.response?.status === 401) redirect('/login');
+    if (error.response?.status === 401) {
+      return { success: false, status: 401 };
+    }
+    console.error('Error fetching commissions data:', error);
     throw error;
   }
 }
@@ -45,7 +41,16 @@ export default async function CommissionsPage({
   searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
 }) {
   const params = await searchParams;
-  const data = await getCommissions(params);
+  const result = await getCommissions(params);
+
+  if (!result || !result.success || !result.data) {
+    if (result?.status === 401) {
+      redirect('/login');
+    }
+    return <div>Erro ao carregar os dados. Por favor, tente novamente.</div>;
+  }
+
+  const data = result.data;
 
   const totalSales = data.reduce((acc, curr) => acc + curr.total_sales, 0);
   const totalCommission = data.reduce((acc, curr) => acc + curr.commission_value, 0);

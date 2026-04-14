@@ -85,7 +85,7 @@ export const DashboardCharts = ({ monthlySales, brandSales }: DashboardChartsPro
                 }}
                 labelStyle={{ fontFamily: 'var(--font-mono)', fontSize: '10px', color: '#78716c', marginBottom: '4px' }}
                 itemStyle={{ fontSize: '12px', fontWeight: 'bold', color: theme === 'dark' ? '#fafaf9' : '#1c1917' }}
-                formatter={(val: number) => [formatCurrency(val), 'Vendas']}
+                formatter={(val: any) => [formatCurrency(Number(val || 0)), 'Vendas']}
               />
               <Line 
                 type="monotone" 
@@ -121,7 +121,7 @@ export const DashboardCharts = ({ monthlySales, brandSales }: DashboardChartsPro
               />
               <Tooltip 
                 cursor={{ fill: theme === 'dark' ? 'rgba(255,255,255,0.02)' : 'rgba(0,0,0,0.02)' }}
-                formatter={(val: number) => [formatCurrency(val), 'Faturamento']}
+                formatter={(val: any) => [formatCurrency(Number(val || 0)), 'Faturamento']}
                 contentStyle={{ 
                   borderRadius: '8px', 
                   border: theme === 'dark' ? '1px solid #44403c' : '1px solid #e7e5e4', 

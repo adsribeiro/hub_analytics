@@ -5,35 +5,35 @@ import { serverApi } from '@/lib/api-server';
 import { UserList, User } from './UserList';
 import { Loader2, Users } from 'lucide-react';
 
-async function getUsers(): Promise<User[]> {
-  const cookieStore = await cookies();
-  const token = cookieStore.get('token');
-
-  if (!token) {
-    redirect('/login');
-  }
-
+async function getUsers() {
   const api = await serverApi();
 
   try {
     const response = await api.get<User[]>('/users/');
-    return response.data;
+    return { success: true, data: response.data };
   } catch (error: any) {
+    if (error.response?.status === 401 || error.response?.status === 403) {
+      return { success: false, status: error.response.status };
+    }
     console.error('Error fetching users:', error);
-    // If forbidden (not admin), redirect to dashboard
-    if (error.response?.status === 403) {
-      redirect('/dashboard');
-    }
-    // If unauthorized, redirect to login
-    if (error.response?.status === 401) {
-      redirect('/login');
-    }
     throw error;
   }
 }
 
 export default async function UsersPage() {
-  const users = await getUsers();
+  const result = await getUsers();
+
+  if (!result || !result.success || !result.data) {
+    if (result?.status === 401) {
+      redirect('/login');
+    }
+    if (result?.status === 403) {
+      redirect('/dashboard');
+    }
+    return <div>Erro ao carregar os usuários.</div>;
+  }
+
+  const users = result.data;
 
   return (
     <div className="space-y-8">

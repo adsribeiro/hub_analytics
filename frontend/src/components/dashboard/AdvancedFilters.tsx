@@ -85,9 +85,9 @@ export const AdvancedFilters = () => {
   ];
 
   return (
-    <TooltipProvider>
+    <TooltipProvider delay={300}>
       <Sheet open={isOpen} onOpenChange={setIsOpen}>
-        <Tooltip delayDuration={300}>
+        <Tooltip>
           <TooltipTrigger render={
             <SheetTrigger 
               className={cn(
@@ -130,7 +130,7 @@ export const AdvancedFilters = () => {
               <div className="grid grid-cols-2 gap-3">
                 <div className="space-y-1.5">
                   <span className="text-[9px] font-mono uppercase text-muted-foreground ml-1">Ano</span>
-                  <Select value={currentAno} onValueChange={(v) => updateFilter('ano', v)}>
+                  <Select value={currentAno} onValueChange={(v) => updateFilter('ano', v ?? '')}>
                     <SelectTrigger className="bg-background border-border h-10 text-xs font-mono text-foreground">
                       <SelectValue placeholder="Ano" />
                     </SelectTrigger>
@@ -144,7 +144,7 @@ export const AdvancedFilters = () => {
                 </div>
                 <div className="space-y-1.5">
                   <span className="text-[9px] font-mono uppercase text-muted-foreground ml-1">Mês</span>
-                  <Select value={currentMes} onValueChange={(v) => updateFilter('mes', v)}>
+                  <Select value={currentMes} onValueChange={(v) => updateFilter('mes', v ?? '')}>
                     <SelectTrigger className="bg-background border-border h-10 text-xs font-mono text-foreground">
                       <SelectValue placeholder="Mês" />
                     </SelectTrigger>
@@ -169,7 +169,7 @@ export const AdvancedFilters = () => {
               <div className="space-y-4">
                 <div className="space-y-1.5">
                   <span className="text-[9px] font-mono uppercase text-muted-foreground ml-1">Gerente Regional</span>
-                  <Select value={currentGerente} onValueChange={(v) => updateFilter('gerente', v)}>
+                  <Select value={currentGerente} onValueChange={(v) => updateFilter('gerente', v ?? '')}>
                     <SelectTrigger className="bg-background border-border h-10 text-xs font-mono text-foreground">
                       <SelectValue placeholder="Selecione o Gerente" />
                     </SelectTrigger>
@@ -184,7 +184,7 @@ export const AdvancedFilters = () => {
 
                 <div className="space-y-1.5">
                   <span className="text-[9px] font-mono uppercase text-muted-foreground ml-1">Supervisor</span>
-                  <Select value={currentSupervisor} onValueChange={(v) => updateFilter('supervisor', v)}>
+                  <Select value={currentSupervisor} onValueChange={(v) => updateFilter('supervisor', v ?? '')}>
                     <SelectTrigger className="bg-background border-border h-10 text-xs font-mono text-foreground">
                       <SelectValue placeholder="Selecione o Supervisor" />
                     </SelectTrigger>
@@ -199,7 +199,7 @@ export const AdvancedFilters = () => {
 
                 <div className="space-y-1.5">
                   <span className="text-[9px] font-mono uppercase text-muted-foreground ml-1">Representante</span>
-                  <Select value={currentRepresentante} onValueChange={(v) => updateFilter('representante', v)}>
+                  <Select value={currentRepresentante} onValueChange={(v) => updateFilter('representante', v ?? '')}>
                     <SelectTrigger className="bg-background border-border h-10 text-xs font-mono text-foreground">
                       <SelectValue placeholder="Buscar Representante" />
                     </SelectTrigger>
@@ -223,7 +223,7 @@ export const AdvancedFilters = () => {
               </h4>
               <div className="space-y-1.5">
                 <span className="text-[9px] font-mono uppercase text-muted-foreground ml-1">Estado (UF)</span>
-                <Select value={currentUF} onValueChange={(v) => updateFilter('uf', v)}>
+                <Select value={currentUF} onValueChange={(v) => updateFilter('uf', v ?? '')}>
                   <SelectTrigger className="bg-background border-border h-10 text-xs font-mono text-foreground">
                     <SelectValue placeholder="Todas as Regiões" />
                   </SelectTrigger>

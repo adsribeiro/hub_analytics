@@ -9,7 +9,7 @@ const nextConfig: NextConfig = {
   },
   // Disable telemetry or indicators that might cause issues on local network
   devIndicators: {
-    appIsrStatus: false,
+    // appIsrStatus is not a valid property in Next.js 16.x
   }
 };
 

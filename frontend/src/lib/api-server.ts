@@ -33,10 +33,9 @@ export async function serverApi() {
   instance.interceptors.response.use(
     (response) => response,
     (error) => {
-      if (error.response?.status === 401) {
-        // Enforce a hard redirect to login if unauthorized
-        redirect('/login');
-      }
+      // In Server Components, we don't use redirect() inside axios interceptors
+      // because redirect() throws an error that axios would catch and log as a 'panic'.
+      // Instead, we let the error propagate and handle it in the Page component.
       return Promise.reject(error);
     }
   );

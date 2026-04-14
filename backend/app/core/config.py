@@ -4,7 +4,7 @@ from pydantic import AnyHttpUrl, field_validator
 import os
 
 class Settings(BaseSettings):
-    PROJECT_NAME: str = "Gemini Comercial"
+    PROJECT_NAME: str = "Hub Analytics"
     DATABASE_URL: str = "sqlite:///./backend.db"
     SECRET_KEY: str = "SUA_CHAVE_SECRETA_PADRAO_PARA_DESENVOLVIMENTO_TROQUE_EM_PRODUCAO"
     ALGORITHM: str = "HS256"

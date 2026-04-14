@@ -27,4 +27,4 @@ app.include_router(api_router, prefix="/api/v1")
 
 @app.get("/")
 def root():
-    return {"message": "Welcome to Gemini Comercial API"}
+    return {"message": "Welcome to Hub Analytics API"}
