@@ -49,19 +49,19 @@ async function getDetailedSales(searchParams: { [key: string]: string | string[]
     const response = await api.get<DetailedSalesResponse>(`analytics/detailed-sales?limit=100${query.toString() ? '&' + query.toString() : ''}`);
     return { success: true, data: response.data };
   } catch (error: any) {
+    console.error('Error fetching sales data:', error);
     if (error.response?.status === 401) {
       return { success: false, status: 401 };
     }
-    console.error('Error fetching sales data:', error);
-    throw error;
+    return { success: false, status: error.response?.status || 500 };
   }
 }
 
-export default async function SalesPage({
-  searchParams,
-}: {
+interface PageProps {
   searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
-}) {
+}
+
+export default async function SalesPage({ searchParams }: PageProps) {
   const params = await searchParams;
   const result = await getDetailedSales(params);
 
@@ -79,7 +79,7 @@ export default async function SalesPage({
   };
 
   return (
-    <div className="space-y-10">
+    <div className="space-y-10 animate-in fade-in duration-700 slide-in-from-bottom-2">
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
         <div>
           <div className="flex items-center gap-2 mb-2">

@@ -22,7 +22,7 @@ export async function serverApi() {
 
   const instance = axios.create({
     baseURL: getBaseURL() + '/api/v1/',
-    timeout: 10000,
+    timeout: 30000,
     headers: {
       'Content-Type': 'application/json',
       ...(token ? { Authorization: `Bearer ${token}` } : {}),

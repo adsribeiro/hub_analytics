@@ -54,19 +54,19 @@ async function getDashboardData(searchParams: { [key: string]: string | string[]
       }
     };
   } catch (error: any) {
+    console.error('Error fetching dashboard data:', error);
     if (error.response?.status === 401) {
       return { success: false, status: 401 };
     }
-    console.error('Error fetching dashboard data:', error);
-    throw error;
+    return { success: false, status: error.response?.status || 500 };
   }
 }
 
-export default async function DashboardPage({
-  searchParams,
-}: {
+interface PageProps {
   searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
-}) {
+}
+
+export default async function DashboardPage({ searchParams }: PageProps) {
   const params = await searchParams;
   const result = await getDashboardData(params);
 
@@ -80,7 +80,7 @@ export default async function DashboardPage({
   const { data } = result;
 
   return (
-    <div className="space-y-10">
+    <div className="space-y-10 animate-in fade-in duration-700 slide-in-from-bottom-2">
       {/* HEADER SECTION */}
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
         <div>

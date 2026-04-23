@@ -12,7 +12,7 @@ import {
 import { FileText, Download, BarChart2, PieChart, Loader2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 
-export default function ReportsPage() {
+export default function ReportsClient() {
   const [isExporting, setIsExporting] = useState<string | null>(null);
 
   const reports = [
@@ -73,7 +73,7 @@ export default function ReportsPage() {
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 animate-in fade-in duration-700 slide-in-from-bottom-2">
       <div className="flex items-center justify-between">
         <h1 className="text-2xl font-bold tracking-tight">Relatórios Executivos</h1>
       </div>

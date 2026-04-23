@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { loginSchema, LoginInput } from '@/lib/validations/auth';
@@ -10,12 +10,22 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import Link from 'next/link';
-import { Loader2 } from 'lucide-react';
+import Image from 'next/image';
+import { Loader2, ShieldCheck, Mail, Lock } from 'lucide-react';
+import { ThemeToggle } from '@/components/dashboard/ThemeToggle';
+import { useTheme } from 'next-themes';
+import { cn } from '@/lib/utils';
 
 export default function LoginPage() {
   const { login } = useAuth();
   const [error, setError] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
+  const { resolvedTheme } = useTheme();
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
 
   const {
     register,
@@ -40,66 +50,146 @@ export default function LoginPage() {
     }
   };
 
+  const logoSrc = resolvedTheme === 'dark' ? '/logo_white.svg' : '/logo_black.svg';
+
   return (
-    <div className="flex min-h-screen items-center justify-center bg-gray-50 px-4 py-12 sm:px-6 lg:px-8">
-      <Card className="w-full max-w-md">
-        <CardHeader className="space-y-1">
-          <CardTitle className="text-2xl font-bold">Login</CardTitle>
-          <CardDescription>
-            Entre com seu e-mail e senha para acessar o dashboard
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
-            <div className="space-y-2">
-              <label htmlFor="email" className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70">
-                E-mail
-              </label>
-              <Input
-                id="email"
-                type="email"
-                autoComplete="email"
-                placeholder="nome@exemplo.com"
-                {...register('email')}
+    <div className="flex min-h-screen items-center justify-center bg-background px-4 py-12 sm:px-6 lg:px-8 relative overflow-hidden">
+      {/* BACKGROUND DECORATIONS (GLOWING ORBS) */}
+      <div className="fixed inset-0 pointer-events-none z-0">
+        {/* LIGHT MESH GRID */}
+        <div className="absolute inset-0 bg-grid opacity-[0.05] dark:opacity-[0.02]" />
+        <div className="noise" />
+        
+        {/* AMBIENT GLOWS */}
+        <div className="absolute -top-[10%] -left-[10%] w-[40%] h-[40%] bg-primary/10 rounded-full blur-[120px] animate-pulse" />
+        <div className="absolute top-[60%] -right-[10%] w-[30%] h-[30%] bg-blue-500/5 rounded-full blur-[100px]" />
+        <div className="absolute -bottom-[10%] left-[20%] w-[25%] h-[25%] bg-stone-500/5 rounded-full blur-[80px]" />
+      </div>
+
+      <div className="absolute top-8 right-8 z-20">
+        <ThemeToggle />
+      </div>
+
+      <div className="w-full max-w-md z-10 animate-in fade-in slide-in-from-bottom-8 duration-1000 ease-out">
+        {/* BRANDING LOGO */}
+        <div className="flex flex-col items-center mb-10 gap-3 relative group">
+          {/* HALO GLOW EFFECT */}
+          <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-48 h-48 bg-primary/10 rounded-full blur-[60px] opacity-50 group-hover:bg-primary/20 transition-all duration-1000 animate-pulse" />
+          
+          <div className="w-auto h-20 flex items-center justify-center transition-all duration-700 hover:scale-110 relative z-10">
+            {mounted ? (
+              <Image 
+                src={logoSrc} 
+                alt="Company Logo" 
+                width={280} 
+                height={80} 
+                className="h-16 w-auto drop-shadow-[0_8px_24px_rgba(0,0,0,0.12)] dark:drop-shadow-[0_8px_32px_rgba(255,255,255,0.1)]" 
+                priority
               />
-              {errors.email && (
-                <p className="text-sm text-red-500">{errors.email.message}</p>
-              )}
-            </div>
-            <div className="space-y-2">
-              <label htmlFor="password" className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70">
-                Senha
-              </label>
-              <Input
-                id="password"
-                type="password"
-                autoComplete="current-password"
-                {...register('password')}
-              />
-              {errors.password && (
-                <p className="text-sm text-red-500">{errors.password.message}</p>
-              )}
-            </div>
-            {error && (
-              <div className="rounded-md bg-red-50 p-3 text-sm text-red-500">
-                {error}
-              </div>
+            ) : (
+              <div className="h-14 w-56 bg-muted animate-pulse rounded" />
             )}
-            <Button type="submit" className="w-full" disabled={isLoading}>
-              {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-              Entrar
-            </Button>
-          </form>
-        </CardContent>
-        <CardFooter className="flex flex-wrap items-center justify-center gap-2">
-          <div className="text-sm text-gray-500">
-            Não tem uma conta?{' '}
-            <Link href="/register" className="text-blue-600 hover:underline">
-              Registre-se
-            </Link>
           </div>
-        </CardFooter>
-      </Card>
+          <p className="text-[10px] font-mono text-muted-foreground uppercase tracking-[0.3em] leading-none mt-2 relative z-10 opacity-60">Enterprise Access Console</p>
+        </div>
+
+        {/* GLASS CARD */}
+        <Card className={cn(
+          "border-white/20 dark:border-white/10 shadow-2xl overflow-hidden",
+          "bg-white/40 dark:bg-stone-950/40 backdrop-blur-xl backdrop-saturate-150"
+        )}>
+          <CardHeader className="space-y-1 pb-6 text-center border-b border-white/10 dark:border-white/5 bg-white/10 dark:bg-black/10">
+            <CardTitle className="text-2xl font-display font-bold tracking-tight uppercase">Bem-vindo</CardTitle>
+            <CardDescription className="text-xs font-mono uppercase tracking-widest opacity-70">
+              Autentique-se para continuar
+            </CardDescription>
+          </CardHeader>
+
+          <CardContent className="pt-8">
+            <form onSubmit={handleSubmit(onSubmit)} className="space-y-5">
+              <div className="space-y-2">
+                <div className="flex items-center gap-2 ml-1 mb-1">
+                  <Mail size={12} className="text-muted-foreground" />
+                  <label htmlFor="email" className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground font-bold">
+                    E-mail Institucional
+                  </label>
+                </div>
+                <div className="relative group">
+                  <Input
+                    id="email"
+                    type="email"
+                    autoComplete="email"
+                    placeholder="nome@empresa.com"
+                    className="bg-background/50 border-white/20 dark:border-white/10 focus:bg-background/80 transition-all h-11 text-sm font-mono"
+                    {...register('email')}
+                  />
+                </div>
+                {errors.email && (
+                  <p className="text-[10px] font-mono text-red-500 uppercase tracking-tighter ml-1">{errors.email.message}</p>
+                )}
+              </div>
+
+              <div className="space-y-2">
+                <div className="flex items-center gap-2 ml-1 mb-1">
+                  <Lock size={12} className="text-muted-foreground" />
+                  <label htmlFor="password" className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground font-bold">
+                    Senha de Acesso
+                  </label>
+                </div>
+                <div className="relative group">
+                  <Input
+                    id="password"
+                    type="password"
+                    autoComplete="current-password"
+                    placeholder="••••••••"
+                    className="bg-background/50 border-white/20 dark:border-white/10 focus:bg-background/80 transition-all h-11 text-sm font-mono"
+                    {...register('password')}
+                  />
+                </div>
+                {errors.password && (
+                  <p className="text-[10px] font-mono text-red-500 uppercase tracking-tighter ml-1">{errors.password.message}</p>
+                )}
+              </div>
+
+              {error && (
+                <div className="rounded-lg bg-red-500/10 border border-red-500/20 p-3 text-[11px] font-mono text-red-600 dark:text-red-400 animate-in fade-in zoom-in-95">
+                  <div className="flex items-center gap-2">
+                    <span className="w-1.5 h-1.5 bg-red-500 rounded-full animate-pulse" />
+                    {error}
+                  </div>
+                </div>
+              )}
+
+              <Button 
+                type="submit" 
+                className="w-full h-11 font-mono uppercase tracking-[0.2em] text-[11px] font-bold shadow-lg hover:shadow-primary/20 transition-all active:scale-[0.98]" 
+                disabled={isLoading}
+              >
+                {isLoading ? (
+                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                ) : (
+                  <ShieldCheck className="mr-2 h-4 w-4" />
+                )}
+                Entrar no Sistema
+              </Button>
+            </form>
+          </CardContent>
+
+          <CardFooter className="flex flex-col items-center gap-4 pb-8 pt-2 border-t border-white/10 dark:border-white/5 bg-white/5 dark:bg-black/5">
+            <div className="text-[10px] font-mono text-muted-foreground uppercase tracking-widest">
+              Não tem uma conta corporativa?{' '}
+              <Link href="/register" className="text-foreground font-bold hover:underline decoration-primary underline-offset-4 transition-all">
+                Registre-se
+              </Link>
+            </div>
+          </CardFooter>
+        </Card>
+
+        {/* FOOTER CAPTION */}
+        <p className="text-center mt-8 text-[9px] font-mono text-muted-foreground/60 uppercase tracking-[0.3em]">
+          &copy; 2026 HUB ANALYTICS &bull; INTEGRATED MANAGEMENT SYSTEM
+        </p>
+      </div>
     </div>
   );
 }

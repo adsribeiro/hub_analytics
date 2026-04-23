@@ -69,9 +69,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     
     // Hard refresh to ensure cookies are sent and middleware picks it up
     if (typeof window !== 'undefined') {
-      window.location.href = '/dashboard';
+      window.location.href = '/';
     } else {
-      router.push('/dashboard');
+      router.push('/');
     }
   };
 

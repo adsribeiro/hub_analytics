@@ -25,19 +25,19 @@ async function getProductsData(searchParams: { [key: string]: string | string[] 
     const response = await api.get<ProductData[]>(`analytics/sales-by-brand?limit=10${query.toString() ? '&' + query.toString() : ''}`);
     return { success: true, data: response.data };
   } catch (error: any) {
+    console.error('Error fetching products data:', error);
     if (error.response?.status === 401) {
       return { success: false, status: 401 };
     }
-    console.error('Error fetching products data:', error);
-    throw error;
+    return { success: false, status: error.response?.status || 500 };
   }
 }
 
-export default async function ProductsPage({
-  searchParams,
-}: {
+interface PageProps {
   searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
-}) {
+}
+
+export default async function ProductsPage({ searchParams }: PageProps) {
   const params = await searchParams;
   const result = await getProductsData(params);
 
@@ -56,7 +56,7 @@ export default async function ProductsPage({
   };
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-8 animate-in fade-in duration-700 slide-in-from-bottom-2">
       <div>
         <span className="text-xs font-mono uppercase text-stone-400 block mb-2 tracking-widest">Inventory / Analytics</span>
         <h1 className="text-4xl md:text-5xl font-display font-bold tracking-tighter text-foreground">

@@ -19,17 +19,19 @@ export function proxy(request: NextRequest) {
 
   const hasValidToken = token && !isTokenExpired(token)
 
-  // If trying to access dashboard and no valid token is present, redirect to login
-  if (request.nextUrl.pathname.startsWith('/dashboard') && !hasValidToken) {
+  // Protect root and comercial routes
+  const isProtectedRoute = request.nextUrl.pathname === '/' || request.nextUrl.pathname.startsWith('/comercial')
+
+  if (isProtectedRoute && !hasValidToken) {
     const response = NextResponse.redirect(new URL('/login', request.url))
     // Clear the invalid token cookie
     response.cookies.delete('token')
     return response
   }
 
-  // If trying to access login/register while already logged in with a valid token, redirect to dashboard
+  // If trying to access login/register while already logged in with a valid token, redirect to hub
   if ((request.nextUrl.pathname === '/login' || request.nextUrl.pathname === '/register') && hasValidToken) {
-    return NextResponse.redirect(new URL('/dashboard', request.url))
+    return NextResponse.redirect(new URL('/', request.url))
   }
 
   return NextResponse.next()
@@ -37,5 +39,5 @@ export function proxy(request: NextRequest) {
 
 // Configure which paths the middleware should run on
 export const config = {
-  matcher: ['/dashboard/:path*', '/login', '/register'],
+  matcher: ['/', '/comercial', '/comercial/:path*', '/login', '/register'],
 }
