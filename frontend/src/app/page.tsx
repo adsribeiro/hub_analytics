@@ -38,8 +38,8 @@ const modules = [
     title: 'Financeiro',
     description: 'Fluxo de caixa, contas a pagar/receber, DRE e indicadores de rentabilidade.',
     icon: Wallet,
-    href: '#',
-    status: 'coming-soon',
+    href: '/financeiro',
+    status: 'active',
     color: 'stone'
   },
   {

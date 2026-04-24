@@ -14,7 +14,7 @@ export default function DashboardLayout({
   children: React.ReactNode;
 }) {
   const [mounted, setMounted] = useState(false);
-  const { isAuthenticated, isLoading } = useAuth();
+  const { user, isAuthenticated, isLoading } = useAuth();
   const router = useRouter();
 
   useEffect(() => {
@@ -54,16 +54,26 @@ export default function DashboardLayout({
                <span className="text-[10px] font-mono uppercase tracking-widest text-foreground font-bold">Live Analytics</span>
              </div>
            </div>
-           
-           <div className="flex items-center gap-4">
+
+           <div className="flex items-center gap-6">
+             {/* SESSION INFO */}
+             <div className="hidden sm:flex flex-col items-end">
+               <span className="text-[10px] font-bold text-foreground uppercase tracking-tight">{user?.name}</span>
+               <span className="text-[8px] font-mono text-muted-foreground uppercase tracking-widest">{user?.email}</span>
+             </div>
+             
+             <div className="h-6 w-px bg-border hidden sm:block" />
+             
              <div className="text-[10px] font-mono text-muted-foreground uppercase tracking-widest hidden lg:block">
                {mounted ? new Date().toLocaleDateString('pt-BR', { weekday: 'short', year: 'numeric', month: 'short', day: 'numeric' }) : '---'}
              </div>
-             <div className="h-4 w-px bg-border mx-1 hidden lg:block" />
-             <ThemeToggle />
-             <React.Suspense fallback={<div className="h-9 w-24 bg-muted animate-pulse rounded-md" />}>
-               <AdvancedFilters />
-             </React.Suspense>
+
+             <div className="flex items-center gap-2">
+               <ThemeToggle />
+               <React.Suspense fallback={<div className="h-9 w-24 bg-muted animate-pulse rounded-md" />}>
+                 <AdvancedFilters />
+               </React.Suspense>
+             </div>
            </div>
         </header>
         

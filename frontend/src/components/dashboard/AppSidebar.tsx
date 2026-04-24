@@ -2,8 +2,10 @@
 
 import * as React from 'react';
 import Link from 'next/link';
+import Image from 'next/image';
 import { usePathname } from 'next/navigation';
 import { useAuth } from '@/contexts/AuthContext';
+import { useTheme } from 'next-themes';
 import { cn } from '@/lib/utils';
 import { 
   LayoutDashboard, 
@@ -14,7 +16,7 @@ import {
   ShieldCheck,
   TrendingUp,
   Map,
-  ChevronRight
+  ChevronLeft
 } from 'lucide-react';
 import {
   Sidebar,
@@ -38,14 +40,11 @@ const sidebarItems = [
   { name: 'Análise Regional', href: '/comercial/regional', icon: Map },
   { name: 'Relatórios', href: '/comercial/reports', icon: FileBarChart },
 ];
-import { usePathname } from 'next/navigation';
-import { useAuth } from '@/contexts/AuthContext';
-import { useTheme } from 'next-themes';
-import { cn } from '@/lib/utils';
-import Image from 'next/image';
-import { 
-  LayoutDashboard, 
-...
+
+const adminItems = [
+  { name: 'Usuários', href: '/comercial/users', icon: ShieldCheck },
+];
+
 export function AppSidebar() {
   const pathname = usePathname();
   const { logout, user } = useAuth();
@@ -57,29 +56,40 @@ export function AppSidebar() {
   }, []);
 
   const logoSrc = resolvedTheme === 'dark' ? '/logo_white.svg' : '/logo_black.svg';
+  const iconSrc = resolvedTheme === 'dark' ? '/icon_logo_white.svg' : '/icon_logo_black.svg';
 
   return (
     <Sidebar variant="sidebar" collapsible="icon" className="bg-sidebar text-sidebar-foreground border-sidebar-border">
-      <SidebarHeader className="h-20 border-b border-sidebar-border flex items-center group-data-[collapsible=icon]:justify-center px-4 overflow-hidden">
-        <Link href="/" className="flex items-center gap-3 shrink-0 hover:opacity-80 transition-opacity group/logo relative px-2 py-1">
+      {/* HEADER HEIGHT ADJUSTED TO h-16 FOR ALIGNMENT */}
+      <SidebarHeader className="h-16 border-b border-sidebar-border flex items-center group-data-[collapsible=icon]:justify-center px-4 overflow-hidden">
+        <Link href="/comercial" className="flex items-center gap-3 shrink-0 hover:opacity-80 transition-opacity group/logo relative">
           {mounted ? (
-            <Image 
-              src={logoSrc} 
-              alt="Logo" 
-              width={160} 
-              height={50} 
-              className="h-10 w-auto group-data-[collapsible=icon]:hidden drop-shadow-[0_2px_8px_rgba(0,0,0,0.05)] dark:drop-shadow-[0_2px_8px_rgba(255,255,255,0.05)]" 
-              priority
-            />
+            <>
+              {/* FULL LOGO */}
+              <Image 
+                src={logoSrc} 
+                alt="Logo" 
+                width={160} 
+                height={50} 
+                className="h-12 w-auto group-data-[collapsible=icon]:hidden drop-shadow-[0_2px_8px_rgba(0,0,0,0.05)] dark:drop-shadow-[0_2px_8px_rgba(255,255,255,0.05)]" 
+                priority
+              />
+              {/* ICON LOGO (COLLAPSED) */}
+              <Image 
+                src={iconSrc} 
+                alt="Icon" 
+                width={32} 
+                height={32} 
+                className="hidden group-data-[collapsible=icon]:block h-8 w-auto transition-transform duration-500 group-hover/logo:scale-110" 
+                priority
+              />
+            </>
           ) : (
-            <div className="h-8 w-32 bg-muted animate-pulse rounded group-data-[collapsible=icon]:hidden" />
+            <div className="h-8 w-32 bg-muted animate-pulse rounded" />
           )}
-          {/* ICON VERSION FOR COLLAPSED SIDEBAR */}
-          <div className="hidden group-data-[collapsible=icon]:flex w-9 h-9 bg-sidebar-primary text-sidebar-primary-foreground items-center justify-center rounded-sm shrink-0 shadow-lg shadow-black/10">
-             <div className="w-4.5 h-4.5 border-2 border-current rotate-45" />
-          </div>
         </Link>
       </SidebarHeader>
+
       <SidebarContent className="custom-scrollbar overflow-x-hidden">
         <SidebarGroup>
           <SidebarGroupLabel className="group-data-[collapsible=icon]:hidden font-mono text-[10px] uppercase tracking-widest opacity-50 px-4 mt-4 mb-2 text-sidebar-foreground">Módulo Comercial</SidebarGroupLabel>
@@ -147,11 +157,6 @@ export function AppSidebar() {
       </SidebarContent>
 
       <SidebarFooter className="border-t border-sidebar-border p-4 group-data-[collapsible=icon]:p-2 overflow-hidden mt-auto">
-        <div className="px-2 mb-4 group-data-[collapsible=icon]:hidden">
-          <p className="text-[9px] font-mono uppercase opacity-50 tracking-tighter text-sidebar-foreground">Sessão Ativa</p>
-          <p className="text-xs font-display font-bold text-sidebar-foreground truncate">{user?.name}</p>
-        </div>
-        
         <SidebarMenu>
           <SidebarMenuItem className="px-2 group-data-[collapsible=icon]:px-0 group-data-[collapsible=icon]:flex group-data-[collapsible=icon]:justify-center">
             <SidebarMenuButton 
@@ -159,7 +164,7 @@ export function AppSidebar() {
               tooltip="Voltar ao Hub"
               className="h-11 text-sidebar-foreground/70 hover:bg-sidebar-accent hover:text-sidebar-foreground transition-all duration-500 [transition-timing-function:cubic-bezier(0.32,0.72,0,1)] flex items-center group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:w-11 group-data-[collapsible=icon]:rounded-xl"
             >
-              <LayoutDashboard className="size-5 shrink-0" />
+              <ChevronLeft className="size-5 shrink-0" />
               <span className="group-data-[collapsible=icon]:hidden font-mono uppercase tracking-widest text-[10px] ml-3 font-semibold whitespace-nowrap">Voltar ao Hub</span>
             </SidebarMenuButton>
           </SidebarMenuItem>

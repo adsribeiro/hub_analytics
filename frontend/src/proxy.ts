@@ -19,8 +19,11 @@ export function proxy(request: NextRequest) {
 
   const hasValidToken = token && !isTokenExpired(token)
 
-  // Protect root and comercial routes
-  const isProtectedRoute = request.nextUrl.pathname === '/' || request.nextUrl.pathname.startsWith('/comercial')
+  // Protect root, comercial and financeiro routes
+  const isProtectedRoute = 
+    request.nextUrl.pathname === '/' || 
+    request.nextUrl.pathname.startsWith('/comercial') ||
+    request.nextUrl.pathname.startsWith('/financeiro')
 
   if (isProtectedRoute && !hasValidToken) {
     const response = NextResponse.redirect(new URL('/login', request.url))
@@ -39,5 +42,5 @@ export function proxy(request: NextRequest) {
 
 // Configure which paths the middleware should run on
 export const config = {
-  matcher: ['/', '/comercial', '/comercial/:path*', '/login', '/register'],
+  matcher: ['/', '/comercial', '/comercial/:path*', '/financeiro', '/financeiro/:path*', '/login', '/register'],
 }

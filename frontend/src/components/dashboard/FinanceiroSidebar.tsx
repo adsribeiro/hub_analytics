@@ -1,0 +1,149 @@
+'use client';
+
+import * as React from 'react';
+import Link from 'next/link';
+import Image from 'next/image';
+import { usePathname } from 'next/navigation';
+import { useAuth } from '@/contexts/AuthContext';
+import { useTheme } from 'next-themes';
+import { cn } from '@/lib/utils';
+import { 
+  LayoutDashboard, 
+  Wallet, 
+  ArrowDownCircle, 
+  ArrowUpCircle, 
+  FileText,
+  TrendingDown,
+  LogOut,
+  ChevronLeft
+} from 'lucide-react';
+import {
+  Sidebar,
+  SidebarContent,
+  SidebarFooter,
+  SidebarGroup,
+  SidebarGroupContent,
+  SidebarGroupLabel,
+  SidebarHeader,
+  SidebarMenu,
+  SidebarMenuButton,
+  SidebarMenuItem,
+  SidebarRail,
+} from '@/components/ui/sidebar';
+
+const sidebarItems = [
+  { name: 'Visão Geral', href: '/financeiro', icon: LayoutDashboard },
+  { name: 'Fluxo de Caixa', href: '/financeiro/fluxo', icon: Wallet },
+  { name: 'Contas a Pagar', href: '/financeiro/pagar', icon: ArrowDownCircle },
+  { name: 'Contas a Receber', href: '/financeiro/receber', icon: ArrowUpCircle },
+  { name: 'DRE', href: '/financeiro/dre', icon: FileText },
+  { name: 'Inadimplência', href: '/financeiro/inadimplencia', icon: TrendingDown },
+];
+
+export function FinanceiroSidebar() {
+  const pathname = usePathname();
+  const { logout, user } = useAuth();
+  const { resolvedTheme } = useTheme();
+  const [mounted, setMounted] = React.useState(false);
+
+  React.useEffect(() => {
+    setMounted(true);
+  }, []);
+
+  const logoSrc = resolvedTheme === 'dark' ? '/logo_white.svg' : '/logo_black.svg';
+  const iconSrc = resolvedTheme === 'dark' ? '/icon_logo_white.svg' : '/icon_logo_black.svg';
+
+  return (
+    <Sidebar variant="sidebar" collapsible="icon" className="bg-sidebar text-sidebar-foreground border-sidebar-border">
+      {/* HEADER HEIGHT ADJUSTED TO h-16 FOR ALIGNMENT */}
+      <SidebarHeader className="h-16 border-b border-sidebar-border flex items-center group-data-[collapsible=icon]:justify-center px-4 overflow-hidden">
+        <Link href="/financeiro" className="flex items-center gap-3 shrink-0 hover:opacity-80 transition-opacity group/logo relative">
+          {mounted ? (
+            <>
+              {/* FULL LOGO */}
+              <Image 
+                src={logoSrc} 
+                alt="Logo" 
+                width={160} 
+                height={50} 
+                className="h-12 w-auto group-data-[collapsible=icon]:hidden drop-shadow-[0_2px_8px_rgba(0,0,0,0.05)] dark:drop-shadow-[0_2px_8px_rgba(255,255,255,0.05)]" 
+                priority
+              />
+              {/* ICON LOGO (COLLAPSED) */}
+              <Image 
+                src={iconSrc} 
+                alt="Icon" 
+                width={32} 
+                height={32} 
+                className="hidden group-data-[collapsible=icon]:block h-8 w-auto transition-transform duration-500 group-hover/logo:scale-110" 
+                priority
+              />
+            </>
+          ) : (
+            <div className="h-8 w-32 bg-muted animate-pulse rounded" />
+          )}
+        </Link>
+      </SidebarHeader>
+
+      <SidebarContent className="custom-scrollbar overflow-x-hidden">
+        <SidebarGroup>
+          <SidebarGroupLabel className="group-data-[collapsible=icon]:hidden font-mono text-[10px] uppercase tracking-widest opacity-50 px-4 mt-4 mb-2 text-sidebar-foreground">Módulo Financeiro</SidebarGroupLabel>
+          <SidebarGroupContent>
+            <SidebarMenu className="gap-1">
+              {sidebarItems.map((item) => {
+                const isActive = pathname === item.href;
+                return (
+                  <SidebarMenuItem key={item.name} className="px-2 group-data-[collapsible=icon]:px-0 group-data-[collapsible=icon]:flex group-data-[collapsible=icon]:justify-center">
+                    <SidebarMenuButton 
+                      isActive={isActive}
+                      tooltip={item.name}
+                      render={<Link href={item.href} />}
+                      className={cn(
+                        "h-11 transition-all duration-500 [transition-timing-function:cubic-bezier(0.32,0.72,0,1)] flex items-center group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:w-11 group-data-[collapsible=icon]:rounded-xl",
+                        isActive 
+                          ? "bg-sidebar-primary text-sidebar-primary-foreground shadow-md shadow-black/5 hover:bg-sidebar-primary hover:opacity-90" 
+                          : "text-sidebar-foreground/70 hover:bg-sidebar-accent hover:text-sidebar-foreground"
+                      )}
+                    >
+                      <item.icon size={18} className="shrink-0" />
+                      <span className="group-data-[collapsible=icon]:hidden font-mono uppercase tracking-widest text-[10px] ml-3 font-semibold whitespace-nowrap">
+                        {item.name}
+                      </span>
+                    </SidebarMenuButton>
+                  </SidebarMenuItem>
+                );
+              })}
+            </SidebarMenu>
+          </SidebarGroupContent>
+        </SidebarGroup>
+      </SidebarContent>
+
+      <SidebarFooter className="border-t border-sidebar-border p-4 group-data-[collapsible=icon]:p-2 overflow-hidden mt-auto">
+        <SidebarMenu>
+          <SidebarMenuItem className="px-2 group-data-[collapsible=icon]:px-0 group-data-[collapsible=icon]:flex group-data-[collapsible=icon]:justify-center">
+            <SidebarMenuButton 
+              render={<Link href="/" />}
+              tooltip="Voltar ao Hub"
+              className="h-11 text-sidebar-foreground/70 hover:bg-sidebar-accent hover:text-sidebar-foreground transition-all duration-500 [transition-timing-function:cubic-bezier(0.32,0.72,0,1)] flex items-center group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:w-11 group-data-[collapsible=icon]:rounded-xl"
+            >
+              <ChevronLeft className="size-5 shrink-0" />
+              <span className="group-data-[collapsible=icon]:hidden font-mono uppercase tracking-widest text-[10px] ml-3 font-semibold whitespace-nowrap">Voltar ao Hub</span>
+            </SidebarMenuButton>
+          </SidebarMenuItem>
+
+          <SidebarMenuItem className="px-2 group-data-[collapsible=icon]:px-0 group-data-[collapsible=icon]:flex group-data-[collapsible=icon]:justify-center">
+            <SidebarMenuButton 
+              onClick={logout}
+              tooltip="Encerrar Sessão"
+              className="h-11 text-sidebar-foreground/70 hover:text-destructive hover:bg-destructive/10 transition-all duration-500 [transition-timing-function:cubic-bezier(0.32,0.72,0,1)] flex items-center group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:w-11 group-data-[collapsible=icon]:rounded-xl"
+            >
+              <LogOut className="size-5 shrink-0" />
+              <span className="group-data-[collapsible=icon]:hidden font-mono uppercase tracking-widest text-[10px] ml-3 font-semibold whitespace-nowrap">Sair</span>
+            </SidebarMenuButton>
+          </SidebarMenuItem>
+        </SidebarMenu>
+      </SidebarFooter>
+      <SidebarRail />
+    </Sidebar>
+  );
+}
